@@ -7,10 +7,9 @@ namespace Pulse.UI
         public GameLocationProviders()
             : base(Lang.InfoProvider.GameLocation.Title, Lang.InfoProvider.GameLocation.Description)
         {
-            Capacity = 4;
+            Capacity = 3;
             Add(new GameLocationConfigurationProvider());
             Add(new GameLocationSteamLibraryProvider());
-            Add(new GameLocationSteamRegistryProvider());
             Add(new GameLocationUserProvider());
         }
     }

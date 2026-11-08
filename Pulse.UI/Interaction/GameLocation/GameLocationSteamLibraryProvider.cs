@@ -19,7 +19,56 @@ namespace Pulse.UI
         public const string SteamExeValueName = "SteamExe";
         public const string SteamInstallPathValueName = "InstallPath";
 
+        public const string SteamUninstallPart1Path = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 292120";
+        public const string SteamUninstallPart2Path = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 292140";
+        public const string SteamUninstallPart3Path = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 345350";
+        public const string SteamInstallPathTag = @"InstallLocation";
+
         public GameLocationInfo Provide()
+        {
+            GameLocationInfo result = TryProvide(TryProvideFromLibraries) ?? TryProvide(TryProvideFromRegistry);
+
+            if (result != null)
+                return result;
+
+            throw Exceptions.CreateException("Não foi encontrado o jogo nas bibliotecas do Steam nem no registro do Windows.");
+        }
+
+        public string Title => Lang.InfoProvider.GameLocation.SteamLibraryTitle;
+
+        public string Description => Lang.InfoProvider.GameLocation.SteamLibraryDescription;
+
+        private static GameLocationInfo TryProvide(Func<GameLocationInfo> strategy)
+        {
+            try
+            {
+                return strategy();
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private static GameLocationInfo TryCreate(string rootDirectory)
+        {
+            if (!Directory.Exists(rootDirectory))
+                return null;
+
+            try
+            {
+                GameLocationInfo result = new(rootDirectory);
+                result.Validate();
+
+                return result;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private static GameLocationInfo TryProvideFromLibraries()
         {
             string steamDirectory = LocateSteamDirectory();
             string appId = SteamAppId;
@@ -34,20 +83,32 @@ namespace Pulse.UI
                 if (string.IsNullOrEmpty(manifest.InstallDirectory))
                     continue;
 
-                string root = Path.Combine(library, "steamapps", "common", manifest.InstallDirectory);
-
-                GameLocationInfo result = new(root);
-                result.Validate();
-
-                return result;
+                GameLocationInfo result = TryCreate(Path.Combine(library, "steamapps", "common", manifest.InstallDirectory));
+                if (result != null)
+                    return result;
             }
 
-            throw Exceptions.CreateException("Não foi encontrado o jogo nas bibliotecas do Steam.");
+            return null;
         }
 
-        public string Title => Lang.InfoProvider.GameLocation.SteamLibraryTitle;
+        private static GameLocationInfo TryProvideFromRegistry()
+        {
+            foreach (RegistryHive hive in new[] {RegistryHive.CurrentUser, RegistryHive.LocalMachine})
+            {
+                foreach (RegistryView view in new[] {RegistryView.Registry64, RegistryView.Registry32})
+                {
+                    string rootDirectory = ReadValue(hive, view, SteamUninstallPath, SteamInstallPathTag);
+                    if (rootDirectory == null)
+                        continue;
 
-        public string Description => Lang.InfoProvider.GameLocation.SteamLibraryDescription;
+                    GameLocationInfo result = TryCreate(rootDirectory);
+                    if (result != null)
+                        return result;
+                }
+            }
+
+            return null;
+        }
 
         private static string SteamAppId
         {
@@ -61,6 +122,24 @@ namespace Pulse.UI
                         return SteamAppIdPart2.ToString();
                     case FFXIIIGamePart.Part3:
                         return SteamAppIdPart3.ToString();
+                    default:
+                        throw new NotImplementedException();
+                }
+            }
+        }
+
+        private static string SteamUninstallPath
+        {
+            get
+            {
+                switch (InteractionService.GamePart)
+                {
+                    case FFXIIIGamePart.Part1:
+                        return SteamUninstallPart1Path;
+                    case FFXIIIGamePart.Part2:
+                        return SteamUninstallPart2Path;
+                    case FFXIIIGamePart.Part3:
+                        return SteamUninstallPart3Path;
                     default:
                         throw new NotImplementedException();
                 }

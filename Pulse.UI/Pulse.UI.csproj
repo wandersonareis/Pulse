@@ -80,7 +80,6 @@
     <Compile Include="Interaction\WorkingLocation\WorkingLocationUserProvider.cs" />
     <Compile Include="Interaction\GameLocation\GameLocationConfigurationProvider.cs" />
     <Compile Include="Interaction\GameLocation\GameLocationProviders.cs" />
-    <Compile Include="Interaction\GameLocation\GameLocationSteamRegistryProvider.cs" />
     <Compile Include="Interaction\GameLocation\GameLocationSteamLibraryProvider.cs" />
     <Compile Include="Interaction\GameLocation\GameLocationUserProvider.cs" />
     <Compile Include="Interaction\CommonDialogs.cs" />
