@@ -38,7 +38,6 @@
     <Compile Include="Controls\Extended\UiTreeView.cs" />
     <Compile Include="Controls\Extended\UiWatermarkTextBox.cs" />
     <Compile Include="Controls\Extended\UiWindow.cs" />
-    <Compile Include="Controls\TypeEditors\HexTypeEditor.cs" />
     <Compile Include="Controls\TypeEditors\TextBoxEditor.cs" />
     <Compile Include="Controls\UiDxTextureViewer.cs" />
     <Compile Include="Controls\UiDxViewport.cs" />
@@ -220,7 +219,6 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Extended.Wpf.Toolkit" Version="5.1.2" />
-    <PackageReference Include="Be.Windows.Forms.HexBox" Version="1.6.1" />
     <PackageReference Include="NAudio" Version="3.3.0" />
     <PackageReference Include="NAudio.WinForms" Version="3.3.0" />
     <PackageReference Include="NAudio.Asio" Version="3.3.0" />
