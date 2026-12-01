@@ -34,6 +34,29 @@ namespace Pulse.Tests
         }
 
         [Fact]
+        public void Encode_Decode_RealFileValues_AreStable()
+        {
+            // The real file holds the latin extended page: accented letters, tags and
+            // the high ansi symbols. Every value must survive a text to bytes to text
+            // trip without losing a character to the placeholder.
+            if (!TestPaths.Exists(TestPaths.LooseZtr))
+                return;
+
+            ZtrFileEntry[] entries;
+
+            using (FileStream input = File.OpenRead(TestPaths.LooseZtr))
+            {
+                ZtrFileUnpacker unpacker = new(input, Encoding);
+                entries = unpacker.Unpack();
+            }
+
+            Assert.NotEmpty(entries);
+
+            foreach (ZtrFileEntry entry in entries)
+                Assert.Equal(entry.Value, Encoding.GetString(Encoding.GetBytes(entry.Value)));
+        }
+
+        [Fact]
         public void Pack_Unpack_RoundTrip_PreservesEntries()
         {
             if (!TestPaths.Exists(TestPaths.LooseZtr))

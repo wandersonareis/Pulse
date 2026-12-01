@@ -17,10 +17,10 @@
         //Var82 = 0x82, // Spanish chars
         //Var83 = 0x83, // Other chars
         //Var84 = 0x84, // Other chars
-        //Var85 = 0x85, // Old
+        //Var85 = 0x85, // Latin extended page (accented letters), not a tag
         //Var91 = 0x91, // Other chars
-        Accents = 0x85,
         Var87 = 0x87,
+        VarF2 = 0xF2,
         VarF4 = 0xF4,
         VarF6 = 0xF6,
         VarF7 = 0xF7,

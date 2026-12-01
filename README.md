@@ -30,6 +30,6 @@ images inside the `.win32.imgb` archives. Both can be viewed and replaced.
 ## Other formats
 
 - Music and voice: `scd`
-- Animation data: `ykd`
+- Animation data: `ykd` (see [docs/ykd-format.md](docs/ykd-format.md))
 - Archives: encrypted filelists (Final Fantasy XIII-2 and Lightning Returns)
   plus WPD/IMGB containers with optional compression

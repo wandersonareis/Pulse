@@ -7,29 +7,30 @@ namespace Pulse.Core
     {
         public static void Test()
         {
-            HashSet<int> values = new();
-            HashSet<int> indices = new();
-            foreach (var h in new[] {0x81, 0x85})
+            // Every supported codepage index must survive a trip through the game
+            // bytes: index -> bytes -> index. Several byte pairs decode to the same
+            // character (the font keeps the letters in more than one slot), so the
+            // direction that must stay unique is bytes -> index.
+            HashSet<int> indexes = new();
+            foreach (int h in new[] {0x81, 0x85})
             {
                 for (int l = 0; l < 256; l++)
                 {
                     if (l == 0x80)
                         continue;
-                    
-                    int index = FFXIIIEncodingMap.ValueToIndex(h,l);
-                    if (!indices.Add(index))
+
+                    int index;
+                    if (!FFXIIIEncodingMap.TryValueToIndex(h, l, out index))
+                        continue;
+
+                    if (!indexes.Add(index))
                         throw new NotImplementedException();
 
-                    //int hight;
-                    //int low;
-                    //FFXIIITextEncoder.IndexToValue(index, out hight, out low);
-                    //int value = (hight << 8) | low;
-                    //
-                    //if (h != hight || l != low)
-                    //    throw new NotImplementedException();
-                    //
-                    //if (!values.Add(value))
-                    //    throw new NotImplementedException();
+                    int hight, low;
+                    FFXIIIEncodingMap.IndexToValue(index, out hight, out low);
+
+                    if (h != hight || l != low)
+                        throw new NotImplementedException();
                 }
             }
         }

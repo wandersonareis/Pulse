@@ -67,12 +67,12 @@ namespace Pulse.Core
                     return new(code);
                 case FFXIIITextTagCode.Icon:
                     return new(code, (FFXIIITextTagIcon)bytes[offset++]);
-                case FFXIIITextTagCode.Accents:
-                    return new(code, (FFXIIITextTagAccents)bytes[offset++]);
                 case FFXIIITextTagCode.VarF4:
                 case FFXIIITextTagCode.VarF6:
                 case FFXIIITextTagCode.VarF7:
                     return new(code, (FFXIIITextTagParam)bytes[offset++]);
+                case FFXIIITextTagCode.VarF2:
+                    return new(code, (FFXIIITextTagColor)bytes[offset++]);
                 case FFXIIITextTagCode.Text:
                     return new(code, (FFXIIITextTagText)bytes[offset++]);
                 case FFXIIITextTagCode.Key:
@@ -147,6 +147,16 @@ namespace Pulse.Core
                             return new(code.Value, (FFXIIITextTagParam)numArg);
                         break;
                     }
+                case FFXIIITextTagCode.VarF2:
+                    {
+                        byte numArg;
+                        var arg = EnumCache<FFXIIITextTagColor>.TryParse(par);
+                        if (arg == null && byte.TryParse(par, NumberStyles.Integer, CultureInfo.InvariantCulture, out numArg))
+                            arg = (FFXIIITextTagColor)numArg;
+                        if (arg != null)
+                            return new(code.Value, arg.Value);
+                        break;
+                    }
                 case FFXIIITextTagCode.Var87:
                 {
                     byte numArg;
@@ -157,16 +167,6 @@ namespace Pulse.Core
                         return new(code.Value, arg.Value);
                     break;
                 }
-                case FFXIIITextTagCode.Accents:
-                    {
-                        byte numArg;
-                        FFXIIITextTagAccents? arg = EnumCache<FFXIIITextTagAccents>.TryParse(par);
-                        if (arg == null && byte.TryParse(par, NumberStyles.Integer, CultureInfo.InvariantCulture, out numArg))
-                            arg = (FFXIIITextTagAccents)numArg;
-                        if (arg != null)
-                            return new(code.Value, arg.Value);
-                        break;
-                    }
                 case FFXIIITextTagCode.Icon:
                     {
                         byte numArg;

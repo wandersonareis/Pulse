@@ -2,6 +2,8 @@
 {
     public sealed class FFXIIITextDecoder
     {
+        private const char UnknownChar = '?';
+
         private readonly FFXIIICodePage _codepage;
         
         public FFXIIITextDecoder(FFXIIICodePage codepage)
@@ -75,7 +77,18 @@
                 byteCount--;
                 if (value >= 0x80)
                 {
-                    value = FFXIIIEncodingMap.ValueToIndex(value, bytes[byteIndex++]);
+                    if (!FFXIIIEncodingMap.TryValueToIndex(value, bytes[byteIndex], out value))
+                    {
+                        // A slot of the latin extended page that the font does not use.
+                        // The byte pair is consumed and replaced to keep the line readable.
+                        byteIndex++;
+                        byteCount--;
+                        chars[charIndex++] = UnknownChar;
+                        result++;
+                        continue;
+                    }
+
+                    byteIndex++;
                     byteCount--;
                 }
                 chars[charIndex++] = _codepage[(short)value];

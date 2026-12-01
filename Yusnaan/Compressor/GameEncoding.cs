@@ -395,27 +395,5 @@ public static class GameEncoding
         {"{Text 76}", new byte[] { 0x40, 0x4C }},
         {"{Text NewLine}", new byte[] { 0x40, 0x72 }},
         {"{Text NewPage}", new byte[] { 0x40, 0x70 }},
-
-        #region Accents
-
-        {"{Accents ACrase}", new byte[] { 0x85, 0x9F }}, //À
-        {"{Accents AAcute}", new byte[] { 0x85, 0xA0 }}, //Á
-        {"{Accents ACircumflex}", new byte[] { 0x85, 0xA1 }}, //Â
-        {"{Accents ATil}", new byte[] { 0x85, 0xA2 }}, //Ã
-        {"{Accents ADiaeresis}", new byte[] { 0x85, 0xA3 }}, //Ä
-        {"{Accents Cedilha}", new byte[] { 0x85, 0xA6 }}, //Ç
-        {"{Accents ECrase}", new byte[] { 0x85, 0xA7 }}, //È
-        {"{Accents EAcute}", new byte[] { 0x85, 0xA8 }}, //É
-        {"{Accents ECircumflex}", new byte[] { 0x85, 0xA9 }}, //Ê
-        {"{Accents ICrase}", new byte[] { 0x85, 0xAB }}, //Ì
-        {"{Accents IAcute}", new byte[] { 0x85, 0xAC }}, //Í
-        {"{Accents OCrase}", new byte[] { 0x85, 0xB1 }}, //Ò
-        {"{Accents OAcute}", new byte[] { 0x85, 0xB2 }}, //Ó
-        {"{Accents OCircumflex}", new byte[] { 0x85, 0xB3 }}, //Ô
-        {"{Accents OTil}", new byte[] { 0x85, 0xB4 }}, //Õ
-        {"{Accents UCrase}", new byte[] { 0x85, 0xB8 }}, //Ù
-        {"{Accents UAcute}", new byte[] { 0x85, 0xB9 }}//Ú
-
-        #endregion
     };
 }

@@ -26,6 +26,11 @@ namespace Pulse.Core
             return ValueToIndexDic[(hight << 8) | low];
         }
 
+        public static bool TryValueToIndex(int hight, int low, out int index)
+        {
+            return ValueToIndexDic.TryGetValue((hight << 8) | low, out index);
+        }
+
         public static void IndexToValue(int index, out int hight, out int low)
         {
             if (index < 0x80)
@@ -45,16 +50,27 @@ namespace Pulse.Core
             Dictionary<int, int> dic = new(ValueToIndexDic.Count);
             foreach (KeyValuePair<int, int>  pair in ValueToIndexDic)
             {
-                if (pair.Value >= 0xC0 || pair.Value <= 0xDF)
-                {
-                    if (!dic.ContainsKey(pair.Value))
-                        dic.Add(pair.Value, pair.Key);
-                }
-                else
-                {
+                if (!dic.ContainsKey(pair.Value))
                     dic.Add(pair.Value, pair.Key);
-                }
             }
+
+            // The letters are written with the CANONICAL slots of the font,
+            // verified in game (the canonical block 0x85:9F..DE is what the
+            // original data uses and what the game renders):
+            //   high ansi symbols (low = index - 0x40): 0x80..0xBF
+            //     (¿ sits alone at 0x8580)
+            //   latin supplement (low = 0x9F + index - 0xC0): 0xC0..0xFF
+            //
+            // The compact block (0x85:81..9D) is a legacy alias that the game
+            // does not render; it is not written (nor decoded) anymore.
+            for (int index = 0x80; index <= 0xBF; index++)
+                dic[index] = 0x8540 + (index - 0x80);
+
+            dic[0xBF] = 0x8580; // ¿, outside the symbol run
+
+            for (int index = 0xC0; index <= 0xFF; index++)
+                dic[index] = 0x859F + (index - 0xC0);
+
             return dic;
         }
 
@@ -63,7 +79,6 @@ namespace Pulse.Core
             Dictionary<int, int> dic = new()
             {
                 {0x851C, 0x5C}, // _it
-                {0x859F, 0xC0},
 
                 {0x8140, 0x100},
                 {0x8141, 0x101},
@@ -111,11 +126,20 @@ namespace Pulse.Core
                 {0x81F4, 0x1B3}
             };
 
-            // High ANSI
-            for (int i = 0x41; i <= 0x9D; i++)
+            // High ANSI symbols: indexes 0x80..0xBE <-> 0x8540..0x857E (low = index - 0x40).
+            // The old alias of ¿ (0x857F) is not decoded anymore; ¿ lives at 0x8580.
+            for (int i = 0x40; i <= 0x7E; i++)
                 dic.Add(0x8500 + i, 0x40 + i);
-            for (int i = 0xA0; i <= 0xDE; i++)
+
+            dic.Add(0x8580, 0xBF); // ¿, the font keeps it out of the symbol run
+
+            // Latin extended letters of the font: indexes 0xC0..0xFF <-> 0x859F..0x85DE (low = index - 0x21).
+            // This is the CANONICAL block the game renders (and the original data uses).
+            for (int i = 0x9F; i <= 0xDE; i++)
                 dic.Add(0x8500 + i, 0x21 + i);
+
+            // The compact block (0x8581..0x859D) is a legacy alias: the game does
+            // not render it, so it is not decoded anymore either.
 
             return dic;
         }
